@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Principal</title>
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+
+  <div id="menu-container">
+    <h1 class="title">BOMBER CLASH</h1>
+
+    <!-- Botón de Tienda (Lado Izquierdo) -->
+    <button id="shop-btn" class="icon-btn">🛒 Tienda</button>
+
+    <!-- Vista previa del Personaje Seleccionado (En el Medio) -->
+    <div id="character-preview-container">
+      <img id="selected-character-img" src="zombi2.png" alt="Personaje Seleccionado">
+    </div>
+
+    <!-- Botón de Jugar (Abajo) -->
+    <button id="play-btn" class="primary-btn">¡JUGAR!</button>
+  </div>
+
+  <!-- Modal de la Tienda -->
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Tienda de Personajes</h2>
+      <p>Selecciona tu personaje para jugar:</p>
+      
+      <div class="characters-grid">
+        <!-- Personaje 1 -->
+        <div class="card-item active" data-src="zombi2.png">
+          <img src="zombi2.png" alt="Zombi">
+          <span>Zombi</span>
+          <button class="select-btn">Equipado</button>
+        </div>
+
+        <!-- Personaje 2 (Puedes cambiar la imagen aquí) -->
+        <div class="card-item" data-src="rival.png">
+          <img src="rival.png" alt="Rival">
+          <span>Rival</span>
+          <button class="select-btn">Equipar</button>
+        </div>
+      </div>
+
+      <button id="close-shop-btn" class="secondary-btn">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="menu.js"></script>
+</body>
+</html>

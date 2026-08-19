@@ -1,0 +1,161 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background-color: #1a1a1a;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#menu-container {
+  width: 400px;
+  height: 700px;
+  background-image: url('gordon-wang-pirate-after.jpg');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+.title {
+  font-size: 32px;
+  text-shadow: 2px 2px 4px #000;
+  margin-top: 10px;
+}
+
+/* Botón de Tienda en la Izquierda */
+#shop-btn {
+  position: absolute;
+  top: 100px;
+  left: 20px;
+  padding: 10px 15px;
+  background-color: #f39c12;
+  border: none;
+  color: white;
+  font-weight: bold;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+/* Previsualización del Personaje (Centro) */
+#character-preview-container {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+}
+
+#selected-character-img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+/* Botones */
+.primary-btn {
+  width: 80%;
+  padding: 16px;
+  font-size: 22px;
+  font-weight: bold;
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 5px 0px #27ae60;
+  transition: transform 0.1s;
+}
+
+.primary-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0px #27ae60;
+}
+
+/* Ventana Modal de la Tienda */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #2c3e50;
+  padding: 20px;
+  border-radius: 10px;
+  width: 320px;
+  text-align: center;
+}
+
+.characters-grid {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.card-item {
+  border: 2px solid #7f8c8d;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #34495e;
+}
+
+.card-item.active {
+  border-color: #2ecc71;
+}
+
+.card-item img {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 5px;
+}
+
+.select-btn {
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: none;
+  background-color: #3498db;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.secondary-btn {
+  padding: 8px 16px;
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
