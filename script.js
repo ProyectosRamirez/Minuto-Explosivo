@@ -4,18 +4,22 @@ const uiOverlay = document.getElementById('ui-overlay');
 const statusText = document.getElementById('status-text');
 const restartBtn = document.getElementById('restart-btn');
 
+// Cargar selecciones de personajes desde localStorage
+const p1Sprite = localStorage.getItem('player1Character') || 'zombi2.png';
+const p2Sprite = localStorage.getItem('player2Character') || 'rival.png';
+
 // Carga de Recursos (Imágenes)
 const assets = {
   bg: new Image(),
-  player: new Image(),
-  rival: new Image(),
+  player1: new Image(),
+  player2: new Image(),
   bomb: new Image()
 };
 
 // Rutas de imágenes
 assets.bg.src = 'gordon-wang-pirate-after.jpg';
-assets.player.src = 'zombi2.png';
-assets.rival.src = 'rival.png';
+assets.player1.src = p1Sprite;
+assets.player2.src = p2Sprite;
 assets.bomb.src = 'boom.png';
 
 // Estado del juego
@@ -29,8 +33,8 @@ const game = {
   height: 700
 };
 
-// Objeto Jugador
-const player = {
+// Objeto Jugador 1 (Campo Inferior)
+const player1 = {
   x: 200,
   y: 550,
   prevX: 200,
@@ -38,11 +42,11 @@ const player = {
   vx: 0,
   vy: 0,
   radius: 38,
-  isDragging: false
+  touchId: null
 };
 
-// Objeto Rival / Bot
-const rival = {
+// Objeto Jugador 2 (Campo Superior)
+const player2 = {
   x: 200,
   y: 150,
   prevX: 200,
@@ -50,7 +54,7 @@ const rival = {
   vx: 0,
   vy: 0,
   radius: 38,
-  speed: 4.5
+  touchId: null
 };
 
 // Objeto Bomba
@@ -70,19 +74,21 @@ function resizeCanvas() {
 
 // Inicialización / Reinicio de la partida
 function initGame() {
-  player.x = game.width / 2;
-  player.y = game.height * 0.75;
-  player.prevX = player.x;
-  player.prevY = player.y;
-  player.vx = 0;
-  player.vy = 0;
+  player1.x = game.width / 2;
+  player1.y = game.height * 0.75;
+  player1.prevX = player1.x;
+  player1.prevY = player1.y;
+  player1.vx = 0;
+  player1.vy = 0;
+  player1.touchId = null;
 
-  rival.x = game.width / 2;
-  rival.y = game.height * 0.25;
-  rival.prevX = rival.x;
-  rival.prevY = rival.y;
-  rival.vx = 0;
-  rival.vy = 0;
+  player2.x = game.width / 2;
+  player2.y = game.height * 0.25;
+  player2.prevX = player2.x;
+  player2.prevY = player2.y;
+  player2.vx = 0;
+  player2.vy = 0;
+  player2.touchId = null;
 
   bomb.x = game.width / 2;
   bomb.y = game.height / 2;
@@ -94,40 +100,6 @@ function initGame() {
 
   isGameRunning = true;
   uiOverlay.classList.add('hidden');
-}
-
-// Lógica de Movimiento del Rival (Bot inteligente antiatascos)
-function updateRival() {
-  rival.prevX = rival.x;
-  rival.prevY = rival.y;
-
-  let targetX = bomb.x;
-  let targetY = bomb.y;
-
-  if (bomb.y > game.height / 2) {
-    targetX = game.width / 2;
-    targetY = game.height * 0.25;
-  } else {
-    if (bomb.y < rival.radius * 1.5) {
-      targetY = bomb.y + rival.radius * 1.2;
-      targetX = bomb.x;
-    }
-  }
-
-  let dx = targetX - rival.x;
-  let dy = targetY - rival.y;
-  let dist = Math.hypot(dx, dy);
-
-  if (dist > 3) {
-    rival.x += (dx / dist) * rival.speed;
-    rival.y += (dy / dist) * rival.speed;
-  }
-
-  rival.x = Math.max(rival.radius, Math.min(game.width - rival.radius, rival.x));
-  rival.y = Math.max(rival.radius, Math.min(game.height / 2 - rival.radius, rival.y));
-
-  rival.vx = rival.x - rival.prevX;
-  rival.vy = rival.y - rival.prevY;
 }
 
 // Lógica de Movimiento y Física de la Bomba (Esquinas Inclinadas Invisibles)
@@ -183,8 +155,8 @@ function updateBomb() {
     }
   }
 
-  handleCollision(player);
-  handleCollision(rival);
+  handleCollision(player1);
+  handleCollision(player2);
 }
 
 // Detección y Respuesta de Colisiones
@@ -208,14 +180,7 @@ function handleCollision(entity) {
     let impactSpeed = Math.hypot(entity.vx, entity.vy);
     let baseForce = 4.0;
     let impulseFactor = 1.2;
-    let totalSpeed = baseForce + (impactSpeed * impulseFactor);
-
-    if (entity === rival && bomb.y < 100) {
-      angle = Math.PI / 2;
-      totalSpeed = Math.max(totalSpeed, 7);
-    }
-
-    totalSpeed = Math.min(totalSpeed, 18);
+    let totalSpeed = Math.min(baseForce + (impactSpeed * impulseFactor), 18);
 
     bomb.vx = Math.cos(angle) * totalSpeed;
     bomb.vy = Math.sin(angle) * totalSpeed;
@@ -228,9 +193,9 @@ function checkExplosion() {
     isGameRunning = false;
     
     if (bomb.y > game.height / 2) {
-      statusText.textContent = "¡Explotó en tu campo! Perdiste 💥";
+      statusText.textContent = "¡Explotó en el campo de J1! Gana Jugador 2 🎉";
     } else {
-      statusText.textContent = "¡Explotó en el campo rival! ¡Ganaste! 🎉";
+      statusText.textContent = "¡Explotó en el campo de J2! Gana Jugador 1 🎉";
     }
     
     restartBtn.textContent = "Jugar de nuevo";
@@ -260,8 +225,8 @@ function draw() {
   ctx.arc(game.width / 2, game.height / 2, 50, 0, Math.PI * 2);
   ctx.stroke();
 
-  drawEntity(player, assets.player, '#3498db');
-  drawEntity(rival, assets.rival, '#e74c3c');
+  drawEntity(player1, assets.player1, '#3498db');
+  drawEntity(player2, assets.player2, '#e74c3c');
   drawEntity(bomb, assets.bomb, '#f1c40f');
 }
 
@@ -287,7 +252,6 @@ function drawEntity(entity, img, fallbackColor) {
 
 function gameLoop() {
   if (isGameRunning) {
-    updateRival();
     updateBomb();
     checkExplosion();
   }
@@ -295,11 +259,8 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
-function getCanvasCoordinates(e) {
+function getCanvasCoordinates(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
   const scaleX = game.width / rect.width;
   const scaleY = game.height / rect.height;
 
@@ -309,58 +270,84 @@ function getCanvasCoordinates(e) {
   };
 }
 
-function handleStart(e) {
+// --- CONTROLES MULTITÁCTILES (MULTITOUCH) PARA 2 JUGADORES ---
+function handleTouchStart(e) {
   if (!isGameRunning) return;
-  const coords = getCanvasCoordinates(e);
-  let dist = Math.hypot(coords.x - player.x, coords.y - player.y);
+  e.preventDefault();
 
-  if (dist < player.radius * 1.5) {
-    player.isDragging = true;
-    player.prevX = player.x;
-    player.prevY = player.y;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    const coords = getCanvasCoordinates(touch.clientX, touch.clientY);
+
+    // Asignar al Jugador 1 (Parte Inferior)
+    if (coords.y > game.height / 2 && player1.touchId === null) {
+      let dist = Math.hypot(coords.x - player1.x, coords.y - player1.y);
+      if (dist < player1.radius * 2) {
+        player1.touchId = touch.identifier;
+      }
+    }
+
+    // Asignar al Jugador 2 (Parte Superior)
+    if (coords.y <= game.height / 2 && player2.touchId === null) {
+      let dist = Math.hypot(coords.x - player2.x, coords.y - player2.y);
+      if (dist < player2.radius * 2) {
+        player2.touchId = touch.identifier;
+      }
+    }
   }
 }
 
-function handleMove(e) {
-  if (!player.isDragging || !isGameRunning) return;
+function handleTouchMove(e) {
+  if (!isGameRunning) return;
   e.preventDefault();
 
-  const coords = getCanvasCoordinates(e);
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    const coords = getCanvasCoordinates(touch.clientX, touch.clientY);
 
-  player.prevX = player.x;
-  player.prevY = player.y;
+    // Mover Jugador 1
+    if (touch.identifier === player1.touchId) {
+      player1.prevX = player1.x;
+      player1.prevY = player1.y;
+      player1.x = Math.max(player1.radius, Math.min(game.width - player1.radius, coords.x));
+      player1.y = Math.max(game.height / 2 + player1.radius, Math.min(game.height - player1.radius, coords.y));
+      player1.vx = player1.x - player1.prevX;
+      player1.vy = player1.y - player1.prevY;
+    }
 
-  player.x = Math.max(player.radius, Math.min(game.width - player.radius, coords.x));
-  player.y = Math.max(game.height / 2 + player.radius, Math.min(game.height - player.radius, coords.y));
-
-  player.vx = player.x - player.prevX;
-  player.vy = player.y - player.prevY;
+    // Mover Jugador 2
+    if (touch.identifier === player2.touchId) {
+      player2.prevX = player2.x;
+      player2.prevY = player2.y;
+      player2.x = Math.max(player2.radius, Math.min(game.width - player2.radius, coords.x));
+      player2.y = Math.max(player2.radius, Math.min(game.height / 2 - player2.radius, coords.y));
+      player2.vx = player2.x - player2.prevX;
+      player2.vy = player2.y - player2.prevY;
+    }
+  }
 }
 
-function handleEnd() {
-  player.isDragging = false;
-  player.vx = 0;
-  player.vy = 0;
+function handleTouchEnd(e) {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const touch = e.changedTouches[i];
+    if (touch.identifier === player1.touchId) {
+      player1.touchId = null;
+      player1.vx = 0; 
+      player1.vy = 0;
+    }
+    if (touch.identifier === player2.touchId) {
+      player2.touchId = null;
+      player2.vx = 0; 
+      player2.vy = 0;
+    }
+  }
 }
 
-
-canvas.addEventListener('mousedown', handleStart);
-window.addEventListener('mousemove', handleMove);
-window.addEventListener('mouseup', handleEnd);
-
-canvas.addEventListener('touchstart', handleStart, { passive: false });
-window.addEventListener('touchmove', handleMove, { passive: false });
-window.addEventListener('touchend', handleEnd);
+canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+window.addEventListener('touchmove', handleTouchMove, { passive: false });
+window.addEventListener('touchend', handleTouchEnd);
 
 restartBtn.addEventListener('click', initGame);
 
 resizeCanvas();
 gameLoop();
-
-// Cargar imagen guardada desde la tienda (o usar zombi2.png por defecto)
-const playerSprite = localStorage.getItem('playerCharacter') || 'zombi2.png';
-
-assets.bg.src = 'gordon-wang-pirate-after.jpg';
-assets.player.src = playerSprite; // <--- Toma el elegido en la tienda
-assets.rival.src = 'rival.png';
-assets.bomb.src = 'boom.png';
